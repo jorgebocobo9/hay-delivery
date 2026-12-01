@@ -89,6 +89,10 @@ describe('deliveryRequestSchema', () => {
     expect(errors.name).toBe('Enter your name');
   });
 
+  it('accepts a name of exactly 100 characters', () => {
+    expect(deliveryRequestSchema.safeParse({ ...base, name: 'a'.repeat(100) }).success).toBe(true);
+  });
+
   it.each(["O'Brien", 'José'])('accepts name %s', (name) => {
     const r = deliveryRequestSchema.safeParse({ ...base, name });
     expect(r.success).toBe(true);

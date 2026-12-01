@@ -3,10 +3,12 @@
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { submitDeliveryRequest } from "@/app/actions";
+import { BALE_TYPES } from "@/lib/delivery/zones";
 import { QuoteResult, SaveError } from "@/components/quote-result";
 import type { FormValues, SubmitState } from "@/lib/request/types";
 import {
   deliveryRequestSchema,
+  FIELD_NAMES,
   toFieldErrors,
   type FieldErrors,
   type FieldName,
@@ -14,8 +16,6 @@ import {
 
 const EMPTY: FormValues = { name: "", phone: "", zip: "", baleType: "", bales: "" };
 const IDLE: SubmitState = { status: "idle" };
-
-const FIELD_ORDER: FieldName[] = ["name", "phone", "zip", "baleType", "bales"];
 
 // Stable id per server response object, used to remount the fields after each response.
 const responseIds = new WeakMap<object, number>();
@@ -38,13 +38,9 @@ function readValues(form: HTMLFormElement): FormValues {
     const v = data.get(k);
     return typeof v === "string" ? v : "";
   };
-  return {
-    name: get("name"),
-    phone: get("phone"),
-    zip: get("zip"),
-    baleType: get("baleType"),
-    bales: get("bales"),
-  };
+  const values = {} as FormValues;
+  for (const f of FIELD_NAMES) values[f] = get(f);
+  return values;
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -72,7 +68,7 @@ export function DeliveryForm() {
     clientErrors ?? (state.status === "invalid" ? state.fieldErrors : {});
 
   function focusFirstInvalid(fieldErrors: FieldErrors) {
-    const first = FIELD_ORDER.find((f) => fieldErrors[f]);
+    const first = FIELD_NAMES.find((f) => fieldErrors[f]);
     if (!first) return;
     const target =
       first === "baleType"
@@ -115,6 +111,7 @@ export function DeliveryForm() {
 
   const err = (f: FieldName) => errors[f];
   const a11y = (f: FieldName) => ({
+    "aria-required": true as const,
     "aria-invalid": err(f) ? (true as const) : undefined,
     "aria-describedby": err(f) ? `${f}-error` : undefined,
   });
@@ -180,11 +177,14 @@ export function DeliveryForm() {
       </div>
 
       <fieldset
+        role="radiogroup"
+        aria-required="true"
+        aria-invalid={err("baleType") ? true : undefined}
         aria-describedby={err("baleType") ? "baleType-error" : undefined}
       >
         <legend className="mb-1 text-base font-medium">Bale type</legend>
         <div className="grid grid-cols-2 gap-3">
-          {(["2-string", "3-string"] as const).map((t) => (
+          {BALE_TYPES.map((t) => (
             <label
               key={t}
               className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-zinc-400 bg-white px-3 py-3 text-base has-checked:border-green-800 has-checked:bg-green-100 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-green-800"
@@ -238,7 +238,7 @@ export function DeliveryForm() {
         {pending ? "Sending…" : "Get my delivery quote"}
       </button>
 
-      <div role="status" aria-live="polite">
+      <div>
         {showResult && (state.status === "saved" || state.status === "error") && (
           <div ref={resultRef} tabIndex={-1} className="outline-none">
             {state.status === "saved" ? (

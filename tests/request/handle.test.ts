@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { quoteMessage } from '@/lib/delivery/messages';
 import { handleDeliveryRequest } from '@/lib/request/handle';
@@ -21,6 +21,13 @@ function form(overrides: Record<string, string> = {}): FormData {
 const ok = () => vi.fn().mockResolvedValue({ error: null });
 
 describe('handleDeliveryRequest', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('saves a qualifying request with exactly the stored columns', async () => {
     const insert = ok();
     const state = await handleDeliveryRequest(form(), insert);
@@ -68,11 +75,9 @@ describe('handleDeliveryRequest', () => {
   });
 
   it('returns the save-failed error when insert resolves with an error', async () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const insert = vi.fn().mockResolvedValue({ error: { code: '42501' } });
     const state = await handleDeliveryRequest(form(), insert);
-    expect(spy).toHaveBeenCalledWith('delivery_requests insert failed', '42501');
-    spy.mockRestore();
+    expect(console.error).toHaveBeenCalledWith('delivery_requests insert failed', '42501');
     expect(state.status).toBe('error');
     if (state.status !== 'error') throw new Error('unreachable');
     expect(state.message).toBe(SAVE_FAILED_MESSAGE);
@@ -83,6 +88,7 @@ describe('handleDeliveryRequest', () => {
   it('returns the same error when insert throws', async () => {
     const insert = vi.fn().mockRejectedValue(new Error('network'));
     const state = await handleDeliveryRequest(form(), insert);
+    expect(console.error).toHaveBeenCalledWith('delivery_requests insert failed', 'unknown');
     expect(state.status).toBe('error');
     if (state.status !== 'error') throw new Error('unreachable');
     expect(state.message).toBe(SAVE_FAILED_MESSAGE);

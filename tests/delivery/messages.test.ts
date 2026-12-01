@@ -17,6 +17,11 @@ describe("quoteMessage", () => {
       "Your order qualifies for Zone 1 delivery. Delivery fee: $40.",
     );
   });
+  it("qualified, zone 2", () => {
+    expect(quoteMessage({ kind: "qualified", zone: 2, feeDollars: 55, minimum: 25 })).toBe(
+      "Your order qualifies for Zone 2 delivery. Delivery fee: $55.",
+    );
+  });
   it("custom quote is exact", () => {
     expect(quoteMessage({ kind: "custom_quote" })).toBe("Call for a custom quote: (352) 528-1255");
     expect(CUSTOM_QUOTE_MESSAGE).toBe("Call for a custom quote: (352) 528-1255");

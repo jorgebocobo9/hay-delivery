@@ -42,7 +42,8 @@ type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ?
 const _baleTypeIsExact: Equal<DeliveryRequest['baleType'], BaleType> = true;
 void _baleTypeIsExact;
 
-export type FieldName = 'name' | 'phone' | 'zip' | 'baleType' | 'bales';
+export const FIELD_NAMES = ['name', 'phone', 'zip', 'baleType', 'bales'] as const;
+export type FieldName = (typeof FIELD_NAMES)[number];
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 export function toFieldErrors(error: z.ZodError): FieldErrors {

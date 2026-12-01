@@ -7,18 +7,6 @@ describe("sample ZIP table", () => {
   it("is pinned to the brief's values", () => {
     expect(ZIP_MILES_TENTHS).toEqual({ "32696": 30, "32621": 250, "32669": 251, "34470": 400, "32601": 401 });
   });
-  it("32621 (exactly 25.0 miles) is Zone 1", () => {
-    expect(quoteDelivery({ zip: "32621", baleType: "3-string", bales: 100 })).toMatchObject({ zone: 1 });
-  });
-  it("32669 (25.1 miles) is Zone 2", () => {
-    expect(quoteDelivery({ zip: "32669", baleType: "3-string", bales: 100 })).toMatchObject({ zone: 2 });
-  });
-  it("34470 (exactly 40.0 miles) is Zone 2", () => {
-    expect(quoteDelivery({ zip: "34470", baleType: "3-string", bales: 100 })).toMatchObject({ zone: 2 });
-  });
-  it("32601 (40.1 miles) is custom_quote", () => {
-    expect(quoteDelivery({ zip: "32601", baleType: "3-string", bales: 100 })).toEqual({ kind: "custom_quote" });
-  });
 });
 
 describe("zones by ZIP (3-string, 100 bales)", () => {
@@ -66,11 +54,13 @@ describe("minimums at, below and above", () => {
     ["32669", "2-string", 40, 0],
     ["32669", "2-string", 41, 0],
   ] as [string, BaleType, number, number][])("%s %s x%i -> shortfall %i", (zip, baleType, bales, shortfall) => {
+    const zone = zip === "32696" ? 1 : 2;
+    const feeDollars = zone === 1 ? 40 : 55;
     const q = quoteDelivery({ zip, baleType, bales });
     if (shortfall === 0) {
       expect(q.kind).toBe("qualified");
     } else {
-      expect(q).toMatchObject({ kind: "below_minimum", shortfall, baleType });
+      expect(q).toMatchObject({ kind: "below_minimum", zone, feeDollars, shortfall, baleType });
     }
   });
 
@@ -78,6 +68,7 @@ describe("minimums at, below and above", () => {
     expect(quoteDelivery({ zip: "32669", baleType: "2-string", bales: 1 })).toMatchObject({
       kind: "below_minimum",
       zone: 2,
+      feeDollars: 55,
       shortfall: 39,
     });
   });
@@ -86,6 +77,8 @@ describe("minimums at, below and above", () => {
     expect(quoteDelivery({ zip: "32696", baleType: "3-string", bales: 15 }).kind).toBe("qualified");
     expect(quoteDelivery({ zip: "32669", baleType: "3-string", bales: 15 })).toMatchObject({
       kind: "below_minimum",
+      zone: 2,
+      feeDollars: 55,
       shortfall: 10,
     });
   });
@@ -93,6 +86,8 @@ describe("minimums at, below and above", () => {
   it("types never combine: 14 two-string at zone 1 is below minimum", () => {
     expect(quoteDelivery({ zip: "32696", baleType: "2-string", bales: 14 })).toMatchObject({
       kind: "below_minimum",
+      zone: 1,
+      feeDollars: 40,
       shortfall: 1,
     });
   });

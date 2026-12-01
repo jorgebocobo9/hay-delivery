@@ -1,8 +1,8 @@
 import type { Quote } from '@/lib/delivery/quote';
 import type { BaleType } from '@/lib/delivery/zones';
-import type { FieldErrors } from '@/lib/validation';
+import type { FieldErrors, FieldName } from '@/lib/validation';
 
-export type FormValues = Record<'name' | 'phone' | 'zip' | 'baleType' | 'bales', string>;
+export type FormValues = Record<FieldName, string>;
 
 export type SubmitState =
   | { status: 'idle' }

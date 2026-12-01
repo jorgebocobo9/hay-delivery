@@ -1,14 +1,12 @@
 import { quoteDelivery } from '@/lib/delivery/quote';
 import { quoteMessage } from '@/lib/delivery/messages';
-import { deliveryRequestSchema, toFieldErrors } from '@/lib/validation';
+import { deliveryRequestSchema, FIELD_NAMES, toFieldErrors } from '@/lib/validation';
 
 import { SAVE_FAILED_MESSAGE, type FormValues, type InsertFn, type SubmitState } from './types';
 
-const FIELDS = ['name', 'phone', 'zip', 'baleType', 'bales'] as const;
-
 function readValues(formData: FormData): FormValues {
   const values = {} as FormValues;
-  for (const field of FIELDS) {
+  for (const field of FIELD_NAMES) {
     const v = formData.get(field);
     values[field] = typeof v === 'string' ? v : '';
   }

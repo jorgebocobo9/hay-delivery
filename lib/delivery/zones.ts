@@ -1,5 +1,5 @@
-export type BaleType = "2-string" | "3-string";
 export const BALE_TYPES = ["2-string", "3-string"] as const;
+export type BaleType = (typeof BALE_TYPES)[number];
 
 export type Zone = {
   id: 1 | 2;
