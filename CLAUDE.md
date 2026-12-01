@@ -35,3 +35,4 @@ Small Next.js app for Farmers Direct Hay and Feed: a customer requests hay deliv
 - Public inserts must not use `.select()` after `.insert()` — anon has no read access.
 - Mobile first: design the phone layout first, then scale up.
 - Keep the rules engine pure and fully tested; add a test for every rule change.
+- If a hook or permission rule blocks you, stop and tell me why. Don't work around it with another tool or command.
