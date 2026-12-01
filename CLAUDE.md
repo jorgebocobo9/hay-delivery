@@ -11,12 +11,17 @@ Small Next.js app for Farmers Direct Hay and Feed: a customer requests hay deliv
 - `npm run dev` — local dev server
 - `npm test` — Vitest (must pass before any commit)
 - `npm run lint` / `npm run typecheck`
+- `npm run check:rls` — live RLS checks against the real Supabase project. Network-only; not part of `npm test`
 
 ## Layout
-- `lib/delivery/` — pure rules engine (zones, minimums, quote). No I/O, no React.
+- `lib/delivery/` — pure rules engine (zones, minimums, quote, messages). No I/O, no React.
 - `lib/validation.ts` — zod schema shared by client and server
-- `app/actions.ts` — Server Action: validate → quote → insert
+- `lib/request/` — `handle.ts` (validate → quote → insert, insert injected) and `types.ts`
+- `lib/supabase/server.ts` — server-only anon Supabase client
+- `app/actions.ts` — Server Action wiring the handler to Supabase
+- `app/page.tsx` + `components/` — mobile-first form and quote result
 - `supabase/migrations/` — schema, constraints, RLS policies
+- `scripts/check-rls.ts` — live RLS checks (`npm run check:rls`)
 - `tests/` — Vitest specs
 
 ## Business rules (source of truth — do not change without asking)
