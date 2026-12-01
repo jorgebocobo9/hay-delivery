@@ -24,7 +24,7 @@
 - Phone: libphonenumber-js, default country US, must be valid with `country === 'US'`, stored as E.164 `+1XXXXXXXXXX`.
 - Name: trimmed, 1–100 characters.
 - Stored columns: `id, created_at, name, phone, zip, bale_type, bales`. Nothing else.
-- Every valid request is saved, qualifying or not. Honeypot field `company`: if filled, skip the insert but respond as normal.
+- Every valid request is saved, qualifying or not. Honeypot field `leave_blank` (renamed from `company` in review: autofill risk): if filled, skip the insert but respond as normal.
 - No `.select()` after `.insert()`. No service role key in the app. Supabase env vars are server-only (no `NEXT_PUBLIC_`).
 - Never read or print `.env*` other than `.env.example`. `npm test` passes before every commit.
 - **Parallel execution:** subagents do not commit and do not touch `package.json`. The controller reviews and commits each task. All dependencies are installed in Task 0.
