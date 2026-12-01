@@ -22,7 +22,9 @@ Small Next.js app for Farmers Direct Hay and Feed: a customer requests hay deliv
 ## Business rules (source of truth — do not change without asking)
 - Zone 1: 0 to 25.0 road miles **inclusive**, $40, min 10 three-string or 15 two-string
 - Zone 2: over 25.0 to 40.0 **inclusive**, $55, min 25 three-string or 40 two-string
-- Over 40.0 or ZIP not in list: show exactly `Call for a custom quote: (352) 528-1255`
+- Over 40.0: show exactly `Call for a custom quote: (352) 528-1255`
+- ZIP not in list: show `We don't have delivery pricing for ZIP {zip} yet. Call for a custom quote: (352) 528-1255.`
+- Miles are stored as whole tenths (25.0 → 250) so boundaries compare as integers
 - Below minimum: tell the customer how many more bales they need
 - One bale type per request; never combine 2-string and 3-string toward a minimum
 - ZIP mileage is hardcoded sample data in `lib/delivery/zips.ts`
@@ -33,6 +35,8 @@ Small Next.js app for Farmers Direct Hay and Feed: a customer requests hay deliv
 - Never disable RLS or add a broad `select` policy to "fix" a query. Stop and ask instead.
 - Staff role lives in `app_metadata` (not `user_metadata`, which users can edit).
 - Public inserts must not use `.select()` after `.insert()` — anon has no read access.
+- Every request is saved, qualifying or not. Store only the raw request; never store fee, zone or status — quotes are always derived from the rules engine.
+- The Supabase project does not auto-grant API access to new tables: migrations need explicit GRANTs on top of RLS.
 - Mobile first: design the phone layout first, then scale up.
 - Keep the rules engine pure and fully tested; add a test for every rule change.
 - If a hook or permission rule blocks you, stop and tell me why. Don't work around it with another tool or command.
