@@ -27,7 +27,7 @@ export async function handleDeliveryRequest(formData: FormData, insert: InsertFn
   // Fee and zone are always computed here; anything the browser sent is ignored.
   const quote = quoteDelivery({ zip, baleType, bales });
 
-  const honeypot = formData.get('company');
+  const honeypot = formData.get('leave_blank');
   const isBot = typeof honeypot === 'string' && honeypot.trim() !== '';
 
   if (!isBot) {

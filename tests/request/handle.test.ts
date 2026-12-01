@@ -11,7 +11,7 @@ function form(overrides: Record<string, string> = {}): FormData {
     zip: '32696',
     baleType: '3-string',
     bales: '12',
-    company: '',
+    leave_blank: '',
   };
   const fd = new FormData();
   for (const [k, v] of Object.entries({ ...base, ...overrides })) fd.set(k, v);
@@ -68,8 +68,11 @@ describe('handleDeliveryRequest', () => {
   });
 
   it('returns the save-failed error when insert resolves with an error', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const insert = vi.fn().mockResolvedValue({ error: { code: '42501' } });
     const state = await handleDeliveryRequest(form(), insert);
+    expect(spy).toHaveBeenCalledWith('delivery_requests insert failed', '42501');
+    spy.mockRestore();
     expect(state.status).toBe('error');
     if (state.status !== 'error') throw new Error('unreachable');
     expect(state.message).toBe(SAVE_FAILED_MESSAGE);
@@ -84,13 +87,26 @@ describe('handleDeliveryRequest', () => {
     if (state.status !== 'error') throw new Error('unreachable');
     expect(state.message).toBe(SAVE_FAILED_MESSAGE);
     expect('quote' in state).toBe(false);
+    expect(state.values.name).toBe('Pat Farmer');
   });
 
-  it('skips the insert but responds as saved when the honeypot is filled', async () => {
+  it('skips the insert but responds exactly as a normal save when the honeypot is filled', async () => {
+    const normal = await handleDeliveryRequest(form(), ok());
     const insert = ok();
-    const state = await handleDeliveryRequest(form({ company: 'spam' }), insert);
+    const state = await handleDeliveryRequest(form({ leave_blank: 'spam' }), insert);
     expect(insert).not.toHaveBeenCalled();
+    expect(state).toEqual(normal);
+    if (state.status !== 'saved' || normal.status !== 'saved') throw new Error('unreachable');
+    expect(state.quote.kind).toBe(normal.quote.kind);
+    expect(state.message).toBe(normal.message);
+  });
+
+  it('ignores a company field and still saves without it in the row', async () => {
+    const insert = ok();
+    const state = await handleDeliveryRequest(form({ company: 'Acme' }), insert);
     expect(state.status).toBe('saved');
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(insert.mock.calls[0][0]).not.toHaveProperty('company');
   });
 
   it('ignores forged fee and zone fields', async () => {
