@@ -1,0 +1,37 @@
+# CLAUDE.md — Hay Delivery Request
+
+Small Next.js app for Farmers Direct Hay and Feed: a customer requests hay delivery, sees their fee or why the order doesn't qualify yet, and the request is saved in Supabase.
+
+## Stack
+- Next.js (App Router) + TypeScript (strict), Tailwind
+- Supabase (Postgres + Auth + RLS) via `@supabase/supabase-js`
+- zod for validation, Vitest for tests
+
+## Commands
+- `npm run dev` — local dev server
+- `npm test` — Vitest (must pass before any commit)
+- `npm run lint` / `npm run typecheck`
+
+## Layout
+- `lib/delivery/` — pure rules engine (zones, minimums, quote). No I/O, no React.
+- `lib/validation.ts` — zod schema shared by client and server
+- `app/actions.ts` — Server Action: validate → quote → insert
+- `supabase/migrations/` — schema, constraints, RLS policies
+- `tests/` — Vitest specs
+
+## Business rules (source of truth — do not change without asking)
+- Zone 1: 0 to 25.0 road miles **inclusive**, $40, min 10 three-string or 15 two-string
+- Zone 2: over 25.0 to 40.0 **inclusive**, $55, min 25 three-string or 40 two-string
+- Over 40.0 or ZIP not in list: show exactly `Call for a custom quote: (352) 528-1255`
+- Below minimum: tell the customer how many more bales they need
+- One bale type per request; never combine 2-string and 3-string toward a minimum
+- ZIP mileage is hardcoded sample data in `lib/delivery/zips.ts`
+
+## Rules for working in this repo
+- Never read, print or edit `.env*` files except `.env.example`. Secrets only come from env vars.
+- Validate and calculate fees on the server. Never trust a fee or zone sent from the browser.
+- Never disable RLS or add a broad `select` policy to "fix" a query. Stop and ask instead.
+- Staff role lives in `app_metadata` (not `user_metadata`, which users can edit).
+- Public inserts must not use `.select()` after `.insert()` — anon has no read access.
+- Mobile first: design the phone layout first, then scale up.
+- Keep the rules engine pure and fully tested; add a test for every rule change.
