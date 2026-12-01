@@ -47,6 +47,15 @@ describe('deliveryRequestSchema', () => {
     },
   );
 
+  it.each(['352-555-0123 x5', '(352) 528-1255 x5', '352-528-1255 ext. 12', '352.528.1255 extension 7'])(
+    'rejects phone with an extension %j',
+    (phone) => {
+      const { r, errors } = errorsFor({ phone });
+      expect(r.success).toBe(false);
+      expect(errors.phone).toBe('Please enter a phone number without an extension.');
+    },
+  );
+
   it.each(['3269', '32696-1234', '3269a', ''])('rejects zip %j', (zip) => {
     const { r, errors } = errorsFor({ zip });
     expect(r.success).toBe(false);

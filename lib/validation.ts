@@ -6,6 +6,7 @@ import { BALE_TYPES, type BaleType } from '@/lib/delivery/zones';
 const MSG = {
   name: 'Enter your name',
   phone: 'Enter a valid US phone number',
+  phoneExtension: 'Please enter a phone number without an extension.',
   zip: 'Enter a 5-digit ZIP code',
   baleType: 'Choose a bale type',
   bales: 'Enter a whole number of bales from 1 to 1,000',
@@ -15,6 +16,11 @@ const requiredString = (message: string) => z.string({ error: message }).trim();
 
 const phone = requiredString(MSG.phone).transform((value, ctx) => {
   const parsed = parsePhoneNumberFromString(value, 'US');
+  // Reject extensions outright: E.164 storage would silently drop them.
+  if (parsed?.ext) {
+    ctx.issues.push({ code: 'custom', message: MSG.phoneExtension, input: value });
+    return z.NEVER;
+  }
   if (!parsed || !parsed.isValid() || parsed.country !== 'US') {
     ctx.issues.push({ code: 'custom', message: MSG.phone, input: value });
     return z.NEVER;
