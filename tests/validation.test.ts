@@ -52,7 +52,7 @@ describe('deliveryRequestSchema', () => {
     (phone) => {
       const { r, errors } = errorsFor({ phone });
       expect(r.success).toBe(false);
-      expect(errors.phone).toBe('Please enter a phone number without an extension.');
+      expect(errors.phone).toBe('Enter a phone number without an extension');
     },
   );
 

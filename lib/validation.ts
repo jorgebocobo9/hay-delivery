@@ -6,7 +6,7 @@ import { BALE_TYPES, type BaleType } from '@/lib/delivery/zones';
 const MSG = {
   name: 'Enter your name',
   phone: 'Enter a valid US phone number',
-  phoneExtension: 'Please enter a phone number without an extension.',
+  phoneExtension: 'Enter a phone number without an extension',
   zip: 'Enter a 5-digit ZIP code',
   baleType: 'Choose a bale type',
   bales: 'Enter a whole number of bales from 1 to 1,000',
